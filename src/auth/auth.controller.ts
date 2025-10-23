@@ -26,6 +26,7 @@ import { type Response, type CookieOptions } from 'express';
 import { ResetPasswordDTO } from './dto/reset-password.dto/reset-password.dto';
 import { JwtAuthGuard } from './guards/jwt-auth/jwt-auth.guard';
 import { Throttle } from '@nestjs/throttler';
+import { ConfigService } from '@nestjs/config';
 
 @Controller('auth')
 export class AuthController {
@@ -49,7 +50,6 @@ export class AuthController {
   @UseGuards(LocalAuthGuard)
   @Post('login')
   login(@Request() req, @Res({ passthrough: true }) res: Response) {
-    console.log(req.user);
     const tokens = this.authService.login(req.user);
 
     const cookieOptions: CookieOptions = {
@@ -78,7 +78,6 @@ export class AuthController {
   @Post('logout')
   @HttpCode(HttpStatus.OK)
   logout(@Res({ passthrough: true }) res: Response) {
-    console.log(process.env.RESET_SECRET);
     const cookieOptions: CookieOptions = {
       httpOnly: true,
       secure: process.env.NODE_ENV === 'true',
@@ -94,7 +93,7 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   async refreshToken(@Req() req, @Res({ passthrough: true }) res: Response) {
     const refreshToken = req.cookies['refresh_token'];
-    console.log(refreshToken);
+
     if (!refreshToken) {
       throw new ForbiddenException(
         'Refresh token não encontrado, faça login novamente!',

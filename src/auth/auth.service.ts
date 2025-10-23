@@ -111,7 +111,7 @@ export class AuthService {
       const payload = this.jwtService.verify(token, {
         secret: process.env.RESET_SECRET,
       });
-      console.log(payload);
+
       // Hash da nova senha
       const salt = await bcrypt.genSalt();
       const hashedPassword = await bcrypt.hash(newPassword, salt);
@@ -121,7 +121,6 @@ export class AuthService {
 
       return { message: 'Senha redefinida com sucesso!' };
     } catch (e) {
-      console.log('só tirando');
       throw new UnauthorizedException(
         'Token de redefinição inválido ou expirado.',
       );

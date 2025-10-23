@@ -10,7 +10,6 @@ export class UsersController {
   @UseGuards(JwtAuthGuard)
   @Get('profile')
   getProfile(@Request() req) {
-    console.log(req.user);
     return {
       message: 'Dados do usuário obtidos com sucesso',
       user: req.user,
