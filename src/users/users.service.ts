@@ -32,4 +32,22 @@ export class UsersService {
       include: { roles: true },
     });
   }
+
+  async updateVerificationStatus(email: string, isVerified: boolean) {
+    return await this.prisma.user.update({
+      where: { email },
+      data: {
+        isVerified,
+      },
+    });
+  }
+
+  async updatePassword(email: string, password: string) {
+    return await this.prisma.user.update({
+      where: { email },
+      data: {
+        password,
+      },
+    });
+  }
 }

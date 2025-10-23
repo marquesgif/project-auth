@@ -2,6 +2,8 @@
 /* eslint-disable @typescript-eslint/no-unsafe-member-access */
 import { Controller, Get, Request, UseGuards } from '@nestjs/common';
 import { JwtAuthGuard } from '../auth/guards/jwt-auth/jwt-auth.guard';
+import { RolesGuard } from '../auth/guards/roles/roles.guard';
+import { Roles } from '../auth/decorators/roles.decorator';
 
 @Controller('users')
 export class UsersController {
@@ -19,5 +21,12 @@ export class UsersController {
   @Get()
   getHello(): string {
     return 'Olá, esta é uma rota pública!';
+  }
+
+  @Roles('ADMIN') // Papel exigido
+  @UseGuards(JwtAuthGuard, RolesGuard) // Ordem: 1. Autentica (JWT), 2. Autoriza (Roles)
+  @Get('admin-data')
+  getAdminData() {
+    return 'Conteúdo restrito apenas para administradores.';
   }
 }
