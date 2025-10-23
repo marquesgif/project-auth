@@ -8,11 +8,10 @@ import { Request } from 'express';
 export interface JwtPayload {
   email: string;
   sub: number;
+  roles: string[];
 }
 
 const extractFromCookies = (req: Request) => {
-  console.log('Cookies recebidos:', req.cookies);
-
   if (req.cookies && req.cookies['access_token']) {
     return req.cookies['access_token'];
   }
@@ -30,6 +29,10 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
   }
 
   validate(payload: JwtPayload) {
-    return { userId: payload.sub, email: payload.email };
+    return {
+      userId: payload.sub,
+      email: payload.email,
+      roles: payload.roles,
+    };
   }
 }

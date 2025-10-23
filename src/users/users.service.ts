@@ -29,6 +29,7 @@ export class UsersService {
   async findOneByEmail(email: string) {
     return await this.prisma.user.findUnique({
       where: { email },
+      include: { roles: true },
     });
   }
 }
