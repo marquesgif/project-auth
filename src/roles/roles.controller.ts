@@ -15,7 +15,7 @@ export class RolesController {
     return await this.rolesService.create(createRoleDTO);
   }
 
-  @Get('')
+  @Get('all')
   async findAll() {
     return await this.rolesService.findAll();
   }
