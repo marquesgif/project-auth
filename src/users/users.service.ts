@@ -26,10 +26,24 @@ export class UsersService {
     return { result };
   }
 
+  async findAll() {
+    return await this.prisma.user.findMany({
+      select: { id: true, name: true, roles: { select: { name: true } } },
+    });
+  }
+
   async findOneByEmail(email: string) {
     return await this.prisma.user.findFirst({
       where: { email },
       include: { roles: true },
+    });
+  }
+
+  async findOneById(userId: number) {
+    return await this.prisma.user.findUnique({
+      where: { id: userId },
+      omit: { password: true },
+      include: { roles: { select: { name: true } } },
     });
   }
 
@@ -48,6 +62,32 @@ export class UsersService {
       data: {
         password,
       },
+    });
+  }
+
+  async assignRolesToUser(userId: number, rolesNames: string[]) {
+    // 1. Encontra todos os IDs das roles com base nos nomes
+    const rolesToConnect = await this.prisma.role.findMany({
+      where: { name: { in: rolesNames } },
+      select: { id: true },
+    });
+
+    // 2. Transforma em formato { id: X } para a operação connect
+    const connectData = rolesToConnect.map((roles) => ({ id: roles.id }));
+
+    // 3. Executa a atualização: remove os antigos e adiciona os novos
+    return await this.prisma.user.update({
+      where: { id: userId },
+      data: {
+        roles: {
+          //Desconectando todas as roles antigas
+          set: [],
+          //conectando as novas roles
+          connect: connectData,
+        },
+      },
+      omit: { password: true, isVerified: true, email: true },
+      include: { roles: { select: { name: true } } },
     });
   }
 }
