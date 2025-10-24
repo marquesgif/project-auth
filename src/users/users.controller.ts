@@ -21,12 +21,6 @@ export class UsersController {
     };
   }
 
-  // Rota pública
-  @Get()
-  getHello(): string {
-    return 'Olá, esta é uma rota pública!';
-  }
-
   @Roles('ADMIN') // Papel exigido
   @UseGuards(JwtAuthGuard, RolesGuard) // Ordem: 1. Autentica (JWT), 2. Autoriza (Roles)
   @Get('all')
